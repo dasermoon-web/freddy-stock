@@ -790,13 +790,13 @@ function enterApp(usr) {
   // Pedido: admin, editor, gerencia
   // PDF/Carga: admin, editor
   // Análisis: admin, editor, viewer, gerencia
-  // Actividad: admin, gerencia
+  // Actividad: admin, gerencia, editor
   // Usuarios: solo admin
 
   document.getElementById('tab-pedido').style.display  = (isAdmin||isEditor||isGerencia) ? 'flex' : 'none';
   document.getElementById('tab-pdf').style.display     = (isAdmin||isEditor) ? 'flex' : 'none';
   document.getElementById('tab-analisis').style.display= 'flex';
-  document.getElementById('tab-log').style.display     = (isAdmin||isGerencia) ? 'flex' : 'none';
+  document.getElementById('tab-log').style.display     = (isAdmin||isGerencia||isEditor) ? 'flex' : 'none';
   document.getElementById('tab-usr').style.display     = isAdmin ? 'flex' : 'none';
   document.getElementById('btn-sync').style.display    = 'none'; // ya no se usa: no hay lista de artículos en el código
 
