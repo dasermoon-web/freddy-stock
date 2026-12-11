@@ -1938,7 +1938,7 @@ function exportLogExcel() {
     }
 
     const hRow = ws.getRow(nextRow);
-    hRow.values = ['Fecha', 'Hora', 'Usuario', 'Tipo', 'Código', 'Artículo', 'Campo', 'Anterior', 'Nuevo', 'Orden', 'Dominio'];
+    hRow.values = ['Fecha', 'Hora', 'Usuario', 'Tipo', 'Código', 'Artículo', 'Campo', 'Cantidad', 'Orden', 'Dominio'];
     hRow.height = 20;
     hRow.eachCell(cell => {
       cell.font = { bold:true, size:10, color:{ argb:WHITE } };
@@ -1951,10 +1951,14 @@ function exportLogExcel() {
     entries.forEach((e, idx) => {
       const dt = new Date(e.ts);
       const row = ws.getRow(nextRow);
+      // Cantidad: diferencia con signo (nuevo - anterior) cuando ambos son numéricos; si no, "anterior → nuevo" como texto
+      const antN = Number(e.ant), nvoN = Number(e.nvo);
+      const esNum = String(e.ant).trim() !== '' && String(e.nvo).trim() !== '' && isFinite(antN) && isFinite(nvoN);
+      const cantidad = esNum ? (nvoN - antN) : (e.ant + ' → ' + e.nvo);
       row.values = [
         dt.toLocaleDateString('es-AR'),
         dt.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}),
-        e.user, e.tipo, e.cod||'—', e.art, e.campo, e.ant, e.nvo, e.orden||'—', e.dominio||'—'
+        e.user, e.tipo, e.cod||'—', e.art, e.campo, cantidad, e.orden||'—', e.dominio||'—'
       ];
       const bg = idx % 2 === 0 ? GRAY1 : GRAY2;
       row.height = 15;
@@ -1964,10 +1968,13 @@ function exportLogExcel() {
         cell.font = { size:10 };
         cell.alignment = { vertical:'middle' };
       });
+      const cCant = row.getCell(8);
+      cCant.alignment = { vertical:'middle', horizontal:'center' };
+      if (esNum) { cCant.numFmt = '+0;-0;0'; cCant.font = { size:10, bold:true, color:{ argb: (nvoN-antN) < 0 ? 'FFB91C1C' : 'FF15803D' } }; }
       nextRow++;
     });
 
-    ws.columns = [{width:12},{width:8},{width:16},{width:10},{width:14},{width:42},{width:18},{width:12},{width:12},{width:10},{width:12}];
+    ws.columns = [{width:12},{width:8},{width:16},{width:10},{width:14},{width:42},{width:18},{width:16},{width:10},{width:12}];
     ws.getRow(1).height = 24;
     ws.getRow(2).height = 16;
 
